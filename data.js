@@ -19,16 +19,30 @@ window.GFData = (() => {
   const HOURS = ['22h', '23h', '00h', '01h', '02h', '03h', '04h', '05h', '06h', '07h'];
 
   function seqToTimestamp(seq) {
-    // Spread 140 events smoothly from 2026-12-03 22:02 to 2026-12-04 07:55
-    const totalMinutes = Math.round(((seq - 1) / 139) * 593); // 0 .. 593 min (9h53m)
-    const startTotal = 22 * 60 + 2; // 22:02
-    const cur = startTotal + totalMinutes;
-    const day = cur >= 24 * 60 ? '2026-12-04' : '2026-12-03';
-    const hh = Math.floor((cur % (24 * 60)) / 60);
-    const mm = cur % 60;
-    const hhStr = String(hh).padStart(2, '0');
-    const mmStr = String(mm).padStart(2, '0');
-    return { ts: `${day} ${hhStr}:${mmStr}`, hour: `${hhStr}h` };
+    // Non-uniform realistic night-shift arrival curve across 22:00..07:55 (140 events)
+    const hourBuckets = [
+      { hour: '22h', day: '2026-12-03', hh: 22, count: 20 },
+      { hour: '23h', day: '2026-12-03', hh: 23, count: 18 },
+      { hour: '00h', day: '2026-12-04', hh: 0,  count: 15 },
+      { hour: '01h', day: '2026-12-04', hh: 1,  count: 10 },
+      { hour: '02h', day: '2026-12-04', hh: 2,  count: 13 },
+      { hour: '03h', day: '2026-12-04', hh: 3,  count: 16 },
+      { hour: '04h', day: '2026-12-04', hh: 4,  count: 15 },
+      { hour: '05h', day: '2026-12-04', hh: 5,  count: 14 },
+      { hour: '06h', day: '2026-12-04', hh: 6,  count: 12 },
+      { hour: '07h', day: '2026-12-04', hh: 7,  count: 7  }
+    ];
+    let rem = seq - 1;
+    for (const b of hourBuckets) {
+      if (rem < b.count) {
+        const mm = Math.min(58, Math.round((rem / b.count) * 56) + 2);
+        const hhStr = String(b.hh).padStart(2, '0');
+        const mmStr = String(mm).padStart(2, '0');
+        return { ts: `${b.day} ${hhStr}:${mmStr}`, hour: b.hour };
+      }
+      rem -= b.count;
+    }
+    return { ts: '2026-12-04 07:55', hour: '07h' };
   }
 
   // Exact handcrafted key milestone events (matching screenshots & evaluation scenarios)
@@ -422,7 +436,6 @@ window.GFData = (() => {
         if (isTruck) {
           const trkId = `TRK-GF${String(trkCounter++).padStart(2, '0')}`;
           const rec = { entity: trkId, warehouse: hub, dock, sku, dest };
-          createdByFiller.push(rec);
           fillerCancellable.push(rec);
           events.push({
             seq, ts, hour, warehouse: hub, source: 'carrier', entity: trkId, kind: 'create', category: 'Carrier Staging',
@@ -433,8 +446,11 @@ window.GFData = (() => {
           const ordId = `ORD-${ordCounter++}`;
           const qty = 40 + ((seq * 20) % 260);
           const rec = { entity: ordId, warehouse: hub, dock, sku, dest, qty };
-          createdByFiller.push(rec);
-          fillerConflictable.push(rec);
+          if (fillerConflictable.length < 4 && seq > 50) {
+            fillerConflictable.push(rec);
+          } else {
+            createdByFiller.push(rec);
+          }
           events.push({
             seq, ts, hour, warehouse: hub, source: 'warehouse_system', entity: ordId, kind: 'create', category: 'Order Intake',
             summary: `Status: ACTIVE | ${qty} units ${sku} | Dest: ${dest} | Priority: ${seq % 5 === 0 ? 'EXPRESS' : 'STANDARD'} | Dock: ${dock} (#${seq})`,
