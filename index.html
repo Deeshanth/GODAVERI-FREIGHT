@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Godavari Freight · ShiftMate Night-Shift Operations</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body data-theme="light">
+  <!-- Floating Left Dock -->
+  <aside class="sidebar-dock" aria-label="Primary side navigation">
+    <div class="dock-group">
+      <button class="dock-btn" data-nav="dashboard" data-hub="Overview" title="Home Overview" aria-label="Home Overview">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5"/></svg>
+      </button>
+      <button class="dock-btn active" data-nav="dashboard" title="Dashboard" aria-label="Dashboard">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg>
+      </button>
+      <button class="dock-btn" data-nav="chatbot" title="Chatbot" aria-label="Chatbot">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      </button>
+      <button class="dock-btn dock-btn-badge" data-nav="dispatch" title="Dispatch" aria-label="Dispatch">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="5" width="13" height="11" rx="2"/><path d="M14 9h4l3 3v4h-7V9z"/><circle cx="5.5" cy="18" r="2"/><circle cx="17.5" cy="18" r="2"/></svg>
+        <span class="dock-badge" id="dock-dispatch-badge">4</span>
+      </button>
+      <button class="dock-btn" data-nav="memory" title="Memory" aria-label="Memory">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 12 12 17 22 12"/><polyline points="2 17 12 22 22 17"/></svg>
+      </button>
+      <button class="dock-btn" data-nav="benchmarks" title="Benchmarks" aria-label="Benchmarks">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="20" x2="6" y2="14"/><line x1="12" y1="20" x2="12" y2="8"/><line x1="18" y1="20" x2="18" y2="4"/></svg>
+      </button>
+      <button class="dock-btn" data-nav="settings" title="Settings" aria-label="Settings">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      </button>
+    </div>
+    <div class="dock-divider"></div>
+    <div class="dock-group">
+      <button class="dock-btn" id="dock-alerts-btn" title="Shift Alerts & Escalations" aria-label="Shift Alerts">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="dock-dot" id="dock-alert-dot"></span>
+      </button>
+      <button class="dock-btn" id="dock-theme-btn" title="Toggle Light / Dark Theme" aria-label="Toggle Theme">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Main Shell -->
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="top-bar">
+      <div class="brand-lockup" data-nav="dashboard" role="button" tabindex="0">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 19V5h11v4H10v3h6v4h-6v3"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-name">Godavari Freight</div>
+          <div class="brand-sub">4 warehouses · Night shift</div>
+        </div>
+      </div>
+
+      <nav class="top-nav" aria-label="Main navigation">
+        <button class="nav-pill active" data-nav="dashboard">Dashboard</button>
+        <button class="nav-pill" data-nav="chatbot">Chatbot</button>
+        <button class="nav-pill" data-nav="dispatch">
+          Dispatch <span class="nav-badge" id="nav-dispatch-badge">4</span>
+        </button>
+        <button class="nav-pill" data-nav="memory">Memory</button>
+        <button class="nav-pill" data-nav="benchmarks">Benchmarks</button>
+        <button class="nav-pill" data-nav="settings">Settings</button>
+      </nav>
+
+      <div class="top-actions">
+        <div class="avatar-stack" title="Night Shift Supervisors on duty: RK, AS, VF, PR, NM">
+          <span class="avatar av-blue">RK</span>
+          <span class="avatar av-mint">AS</span>
+          <span class="avatar av-peach">VF</span>
+          <span class="avatar av-muted">+2</span>
+        </div>
+        <button class="avatar-sm" id="shiftmate-badge-btn" title="ShiftMate Memory Engine v2.4">SM</button>
+      </div>
+    </header>
+
+    <!-- Page Title + Causal Gate Bar -->
+    <section class="page-head">
+      <h1 class="page-title" id="page-title">Dashboard</h1>
+      <div class="gate-pills">
+        <span class="pill-gate" id="causal-gate-pill">Causal gate: seq ≤ 140</span>
+        <span class="pill-stage" id="stage-status-pill">
+          <span class="stage-dot"></span>
+          <span id="stage-status-text">140 / 140 End-of-Shift (05:30–08:00)</span>
+        </span>
+      </div>
+    </section>
+
+    <!-- Shared Replay & Timeline Card -->
+    <section class="replay-card" id="shared-replay-card">
+      <div class="replay-top-row">
+        <div class="replay-controls">
+          <button class="btn-replay" id="btn-replay">
+            <span id="replay-icon">▶</span> <span id="replay-label">Replay</span>
+          </button>
+          <button class="btn-step" id="btn-step-back" title="Step back 1 event">−1</button>
+          <button class="btn-step" id="btn-step-fwd" title="Step forward 1 event">+1</button>
+        </div>
+
+        <div class="timeline-track-wrap">
+          <div class="slider-wrap">
+            <input type="range" min="1" max="140" value="140" class="seq-slider" id="seq-slider" aria-label="Causal gate sequence slider" />
+          </div>
+          <div class="milestone-pills" id="milestone-pills">
+            <button class="milestone-btn" data-seq="1">Start #1</button>
+            <button class="milestone-btn" data-seq="35">Early #35</button>
+            <button class="milestone-btn" data-seq="70">Mid #70</button>
+            <button class="milestone-btn" data-seq="105">Late #105</button>
+            <button class="milestone-btn active" data-seq="140">End #140</button>
+          </div>
+        </div>
+
+        <div class="replay-counters">
+          <div class="counter-box">
+            <span class="counter-label">Active</span>
+            <span class="counter-val" id="ctr-active">83</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-label">Retired</span>
+            <span class="counter-val" id="ctr-retired">42</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-label">Cancelled</span>
+            <span class="counter-val val-danger" id="ctr-cancelled">11</span>
+          </div>
+          <div class="counter-box">
+            <span class="counter-label">Conflicts</span>
+            <span class="counter-val val-warn" id="ctr-conflicts">4</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="replay-ticker" id="replay-ticker">
+        <span class="ticker-badge" id="ticker-badge">#140 · ALL</span>
+        <span class="ticker-text" id="ticker-text">SUPERVISOR HANDOVER (Rao): Closing shift manifest check — ensure cancelled orders (ORD-4025, ORD-4033, ORD-4051, ORD-4086, ORD-4110, ORD-4118) are excluded and flag unresolved escalations for day lead.</span>
+      </div>
+    </section>
+
+    <!-- ================= VIEW 1: DASHBOARD ================= -->
+    <main class="view-section active" id="view-dashboard">
+      <!-- Hub Filter Toolbar -->
+      <div class="sub-toolbar">
+        <div class="segmented-hubs" id="dash-hub-filters">
+          <button class="hub-tab active" data-hub="Overview">Overview</button>
+          <button class="hub-tab" data-hub="WH-HYD">WH-HYD</button>
+          <button class="hub-tab" data-hub="WH-VJA">WH-VJA</button>
+          <button class="hub-tab" data-hub="WH-VSK">WH-VSK</button>
+          <button class="hub-tab" data-hub="WH-BLR">WH-BLR</button>
+        </div>
+        <div class="shift-meta-note">10-hour night shift · 22:00 to 08:00 · Budget 6,000 tok</div>
+        <div class="toolbar-actions">
+          <button class="btn-outline-pill" id="dash-ask-btn">Ask ShiftMate</button>
+          <button class="btn-dark-pill" id="dash-export-btn">Export CSV</button>
+        </div>
+      </div>
+
+      <!-- 4 Pastel KPI Cards -->
+      <div class="kpi-grid-4">
+        <article class="kpi-pastel kpi-blue">
+          <div class="kpi-header">
+            <span>ShiftMate accuracy</span>
+            <span class="info-dot" title="Exact match accuracy of ShiftMate across causal-gated evaluation questions up to current seq.">i</span>
+          </div>
+          <div class="kpi-body">
+            <div>
+              <div class="kpi-value" id="kpi-accuracy">100.0%</div>
+              <span class="kpi-chip" id="kpi-accuracy-delta">+86.1% vs Full History</span>
+            </div>
+            <div class="kpi-spark" id="spark-accuracy"></div>
+          </div>
+          <div class="kpi-footer">
+            <button class="kpi-link" data-nav="benchmarks">See benchmarks</button>
+          </div>
+        </article>
+
+        <article class="kpi-pastel kpi-mint">
+          <div class="kpi-header">
+            <span>Current truths</span>
+            <span class="info-dot" title="Active resolved state records currently held in working memory (retired/superseded facts pruned).">i</span>
+          </div>
+          <div class="kpi-body">
+            <div>
+              <div class="kpi-value" id="kpi-truths">83</div>
+              <span class="kpi-chip" id="kpi-retired-chip">42 retired</span>
+            </div>
+            <div class="kpi-spark" id="spark-truths"></div>
+          </div>
+          <div class="kpi-footer">
+            <button class="kpi-link" data-nav="memory">Inspect memory</button>
+          </div>
+        </article>
+
+        <article class="kpi-pastel kpi-yellow">
+          <div class="kpi-header">
+            <span>Budget used</span>
+            <span class="info-dot" title="Average working context tokens used by ShiftMate vs the 6,000-token operational cap.">i</span>
+          </div>
+          <div class="kpi-body">
+            <div>
+              <div class="kpi-value" id="kpi-budget">2,378</div>
+              <span class="kpi-chip" id="kpi-budget-chip">40% of 6,000 cap</span>
+            </div>
+            <div class="kpi-spark" id="spark-budget"></div>
+          </div>
+          <div class="kpi-footer">
+            <button class="kpi-link" data-nav="chatbot">Test chatbot</button>
+          </div>
+        </article>
+
+        <article class="kpi-pastel kpi-coral">
+          <div class="kpi-header">
+            <span>Stale fact rate</span>
+            <span class="info-dot" title="Percentage of answers citing superseded or cancelled facts instead of current truths.">i</span>
+          </div>
+          <div class="kpi-body">
+            <div>
+              <div class="kpi-value" id="kpi-stale">0.0%</div>
+              <span class="kpi-chip" id="kpi-stale-chip">77.8% in Full History</span>
+            </div>
+            <div class="kpi-spark" id="spark-stale"></div>
+          </div>
+          <div class="kpi-footer">
+            <button class="kpi-link" data-nav="dispatch">Open dispatch</button>
+          </div>
+        </article>
+      </div>
+
+      <!-- Row 2: Memory Integrity + Hourly Shift Stream -->
+      <div class="dash-mid-grid">
+        <article class="card card-integrity">
+          <div class="card-title-row">
+            <span>Memory integrity</span>
+            <span class="info-dot info-dot-dark" title="Composite utility score (0-100) reflecting zero stale-fact leakage and causal accuracy.">i</span>
+          </div>
+          <div class="gauge-container" id="integrity-gauge-wrap"></div>
+          <div class="integrity-foot">
+            <div class="integrity-status" id="integrity-status-title">Ahead of target</div>
+            <p class="integrity-desc" id="integrity-status-desc">Zero superseded facts leaked across Early, Mid, Late, and End-of-Shift.</p>
+            <button class="integrity-link" data-nav="benchmarks">Review stage scores →</button>
+          </div>
+        </article>
+
+        <article class="card card-stream">
+          <div class="card-head-flex">
+            <div class="card-title-row">
+              <span>Hourly shift stream</span>
+              <span class="info-dot" title="Hourly volume of state updates, raw events, or accuracy across the 10-hour night shift.">i</span>
+              <span class="card-subtitle" id="stream-subtitle">State updates &amp; overrides per hour (ALL)</span>
+            </div>
+            <div class="segmented-mini" id="stream-mode-tabs">
+              <button class="mini-tab active" data-mode="updates">Updates</button>
+              <button class="mini-tab" data-mode="events">Events</button>
+              <button class="mini-tab" data-mode="accuracy">Accuracy</button>
+            </div>
+          </div>
+          <div class="stream-chart-wrap" id="hourly-stream-chart"></div>
+        </article>
+      </div>
+
+      <!-- Row 3: Activity by Hub + Memory Split -->
+      <div class="dash-bot-grid">
+        <article class="card">
+          <div class="card-head-flex">
+            <div class="card-title-row">
+              <span>Activity by hub</span>
+              <span class="info-dot" title="Event density across each warehouse hub per night-shift hour.">i</span>
+            </div>
+            <div class="heatmap-legend">
+              <span>0</span>
+              <span class="hm-swatch s0"></span>
+              <span class="hm-swatch s1"></span>
+              <span class="hm-swatch s2"></span>
+              <span class="hm-swatch s3"></span>
+              <span class="hm-swatch s4"></span>
+              <span>12+</span>
+            </div>
+          </div>
+          <div id="hub-heatmap-wrap" class="heatmap-wrap"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-title-row">
+            <span>Memory split</span>
+            <span class="info-dot" title="Distribution of processed facts across active truths, superseded versions, cancelled items, and unresolved conflicts.">i</span>
+          </div>
+          <div class="memory-split-body">
+            <div class="split-stats">
+              <div class="split-total-num" id="split-total-num">140</div>
+              <div class="split-total-sub">Total facts processed</div>
+              <div class="split-legend-list" id="split-legend-list"></div>
+            </div>
+            <div class="split-donut-wrap" id="memory-split-donut"></div>
+          </div>
+        </article>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 2: CHATBOT ================= -->
+    <main class="view-section" id="view-chatbot">
+      <div class="chatbot-layout">
+        <!-- Left Rail: Presets + Live Event Simulator -->
+        <aside class="chat-left-rail">
+          <article class="card chat-presets-card">
+            <div class="card-head-flex">
+              <span class="card-section-title">Staff question presets</span>
+              <span class="muted-tag">Auto-sets step</span>
+            </div>
+            <div class="preset-list" id="chat-preset-list"></div>
+          </article>
+
+          <article class="card chat-sim-card">
+            <div class="card-head-flex">
+              <span class="card-section-title">Live event simulator</span>
+              <span class="muted-tag">Inject update</span>
+            </div>
+            <form id="live-event-form" class="sim-form">
+              <div class="sim-row-2">
+                <label class="field-group">
+                  <span>Warehouse</span>
+                  <select id="sim-warehouse" class="field-control">
+                    <option value="WH-HYD">WH-HYD</option>
+                    <option value="WH-VJA">WH-VJA</option>
+                    <option value="WH-VSK">WH-VSK</option>
+                    <option value="WH-BLR">WH-BLR</option>
+                    <option value="ALL">ALL</option>
+                  </select>
+                </label>
+                <label class="field-group">
+                  <span>Source</span>
+                  <select id="sim-source" class="field-control">
+                    <option value="Customer">Customer</option>
+                    <option value="Supervisor">Supervisor</option>
+                    <option value="WMS">WMS</option>
+                    <option value="Carrier">Carrier</option>
+                  </select>
+                </label>
+              </div>
+              <label class="field-group">
+                <span>Category</span>
+                <select id="sim-category" class="field-control">
+                  <option value="Order Cancellation">Order Cancellation</option>
+                  <option value="Price Override">Price Override</option>
+                  <option value="Dock Assignment">Dock Assignment</option>
+                  <option value="Carrier Update">Carrier Update</option>
+                  <option value="Credit Hold">Credit Hold</option>
+                  <option value="Facility Alert">Facility Alert</option>
+                </select>
+              </label>
+              <label class="field-group">
+                <span>Message</span>
+                <textarea id="sim-message" rows="3" class="field-control" placeholder="e.g. Cancel ORD-4102 immediately due to flooding; do not dispatch"></textarea>
+              </label>
+              <label class="checkbox-row">
+                <input type="checkbox" id="sim-conflict" />
+                <span>Unconfirmed / conflicting (triggers escalation)</span>
+              </label>
+              <div class="quick-chips">
+                <button type="button" class="chip-btn" data-quick="cancel-4102">Cancel ORD-4102</button>
+                <button type="button" class="chip-btn" data-quick="steel-615">Steel INR 615</button>
+                <button type="button" class="chip-btn" data-quick="conflict-4098">Conflict ORD-4098</button>
+              </div>
+              <button type="submit" class="btn-dark-full">Inject live event</button>
+            </form>
+          </article>
+        </aside>
+
+        <!-- Right Main: ShiftMate Assistant -->
+        <section class="card chat-main-card">
+          <div class="chat-main-head">
+            <div>
+              <div class="card-section-title">ShiftMate assistant</div>
+              <div class="card-subtitle">Fixed prompt &amp; answering model · Compare ShiftMate vs Baselines</div>
+            </div>
+            <div class="chat-head-controls">
+              <select id="chat-compare-mode" class="field-control field-compact" aria-label="Comparison view mode">
+                <option value="all">Side-by-side (All 3)</option>
+                <option value="shiftmate">ShiftMate Only</option>
+                <option value="full">ShiftMate vs Full History</option>
+                <option value="sliding">ShiftMate vs Sliding Window</option>
+              </select>
+              <button class="btn-outline-pill btn-sm" id="chat-clear-btn">Clear</button>
+            </div>
+          </div>
+
+          <div class="chat-feed" id="chat-feed">
+            <div class="chat-welcome-banner" id="chat-welcome">
+              <div class="welcome-title">ShiftMate Night-Shift Assistant</div>
+              <p class="welcome-desc">Select a preset question on the left or ask anything about orders, prices, docks, or carriers. Compare how ShiftMate vs. Full History vs. Sliding Window answer using the exact same Fixed Answering Model.</p>
+            </div>
+          </div>
+
+          <form class="chat-input-bar" id="chat-ask-form">
+            <input type="text" id="chat-input" class="chat-input" placeholder="Ask ShiftMate e.g. 'Should WH-HYD dispatch ORD-4025?' or 'Current SKU-STEEL-8MM price?'" autocomplete="off" />
+            <button type="submit" class="btn-dark-pill">Send</button>
+          </form>
+        </section>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 3: DISPATCH ================= -->
+    <main class="view-section" id="view-dispatch">
+      <div class="dispatch-kpi-4">
+        <article class="card dispatch-card dispatch-card-blue">
+          <div class="dispatch-kpi-label">Active entities</div>
+          <div class="dispatch-kpi-val" id="disp-active-val">83</div>
+          <div class="dispatch-kpi-sub">Ready across 4 hubs</div>
+        </article>
+        <article class="card dispatch-card">
+          <div class="dispatch-kpi-label">Cancelled excluded</div>
+          <div class="dispatch-kpi-val" id="disp-cancelled-val">6</div>
+          <div class="dispatch-kpi-sub">Blocked from dispatch</div>
+        </article>
+        <article class="card dispatch-card">
+          <div class="dispatch-kpi-label">Escalations</div>
+          <div class="dispatch-kpi-val" id="disp-escalations-val">4</div>
+          <div class="dispatch-kpi-sub">Awaiting supervisor</div>
+        </article>
+        <article class="card dispatch-card">
+          <div class="dispatch-kpi-label">Verified SKUs</div>
+          <div class="dispatch-kpi-val" id="disp-skus-val">5</div>
+          <div class="dispatch-kpi-sub">Current shift pricing</div>
+        </article>
+      </div>
+
+      <div class="dispatch-toolbar">
+        <div class="segmented-hubs" id="disp-status-tabs">
+          <button class="hub-tab active" data-status="All">All</button>
+          <button class="hub-tab" data-status="Active">Active</button>
+          <button class="hub-tab" data-status="Cancelled">Cancelled</button>
+          <button class="hub-tab" data-status="Escalations">Escalations</button>
+        </div>
+
+        <div class="hub-pill-group" id="disp-hub-tabs">
+          <button class="hub-pill active" data-hub="ALL">All hubs</button>
+          <button class="hub-pill" data-hub="WH-HYD">WH-HYD</button>
+          <button class="hub-pill" data-hub="WH-VJA">WH-VJA</button>
+          <button class="hub-pill" data-hub="WH-VSK">WH-VSK</button>
+          <button class="hub-pill" data-hub="WH-BLR">WH-BLR</button>
+        </div>
+
+        <div class="toolbar-actions">
+          <input type="search" id="disp-search" class="search-pill" placeholder="Search order, SKU, truck..." />
+          <button class="btn-dark-pill" id="disp-export-btn">Export CSV</button>
+        </div>
+      </div>
+
+      <article class="card table-card">
+        <div class="table-scroll">
+          <table class="dispatch-table">
+            <thead>
+              <tr>
+                <th>Entity</th>
+                <th>Warehouse</th>
+                <th>Last updated</th>
+                <th>Summary</th>
+                <th class="col-num">Old versions</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="dispatch-tbody"></tbody>
+          </table>
+        </div>
+      </article>
+    </main>
+
+    <!-- ================= VIEW 4: MEMORY ================= -->
+    <main class="view-section" id="view-memory">
+      <div class="memory-layout">
+        <!-- Left Truth Store -->
+        <article class="card memory-left-card">
+          <div class="memory-head">
+            <div>
+              <div class="card-section-title">Truth store &amp; old-vs-new diffs</div>
+              <div class="card-subtitle">Click any item to view its version timeline sheet</div>
+            </div>
+            <input type="search" id="mem-filter-input" class="search-pill search-pill-sm" placeholder="Filter entity..." />
+          </div>
+
+          <div class="hub-pill-group mem-tabs" id="mem-filter-tabs">
+            <button class="hub-pill active" data-filter="All">All</button>
+            <button class="hub-pill" data-filter="Active">Active</button>
+            <button class="hub-pill" data-filter="Cancelled">Cancelled</button>
+            <button class="hub-pill" data-filter="Conflicts">Conflicts</button>
+            <button class="hub-pill" data-filter="Superseded">Superseded Log</button>
+          </div>
+
+          <div class="truth-list" id="mem-truth-list"></div>
+        </article>
+
+        <!-- Right Column: Recall Search + Incoming Stream -->
+        <div class="memory-right-col">
+          <article class="card recall-card">
+            <div class="card-head-flex">
+              <span class="card-section-title">Historical recall search</span>
+              <span class="muted-tag" id="recall-budget-tag">Archive up to #140 · ≤ 1,500 tokens</span>
+            </div>
+            <form class="recall-form" id="recall-form">
+              <input type="search" id="recall-input" class="search-pill recall-input" placeholder="e.g. 'SKU-STEEL-8MM original price' or 'TRK-AP09'" />
+              <button type="submit" class="btn-dark-pill">Recall</button>
+            </form>
+            <p class="recall-hint">Search superseded or archived events without exceeding the 1,500-token recall budget.</p>
+            <div id="recall-results" class="recall-results"></div>
+          </article>
+
+          <article class="card stream-feed-card">
+            <div class="card-head-flex">
+              <span class="card-section-title">Incoming shift stream</span>
+              <select id="stream-hub-filter" class="field-control field-compact" aria-label="Filter stream by hub">
+                <option value="ALL">All hubs</option>
+                <option value="WH-HYD">WH-HYD</option>
+                <option value="WH-VJA">WH-VJA</option>
+                <option value="WH-VSK">WH-VSK</option>
+                <option value="WH-BLR">WH-BLR</option>
+              </select>
+            </div>
+            <div class="incoming-list" id="mem-incoming-list"></div>
+          </article>
+        </div>
+      </div>
+    </main>
+
+    <!-- ================= VIEW 5: BENCHMARKS ================= -->
+    <main class="view-section" id="view-benchmarks">
+      <div class="bench-toolbar">
+        <div class="bench-subtitle">36 evaluation questions across Early, Mid, Late, and End-of-Shift · Fixed answering model &amp; prompt</div>
+        <button class="btn-dark-pill" id="bench-rerun-btn">Re-run benchmark</button>
+      </div>
+
+      <div class="bench-summary-3">
+        <article class="card bench-card bench-card-winner">
+          <div class="bench-card-title">ShiftMate (Resolved Memory + Recall)</div>
+          <div class="bench-score-row">
+            <span class="bench-score" id="bm-sm-acc">100%</span>
+            <span class="bench-frac" id="bm-sm-frac">(36/36)</span>
+          </div>
+          <div class="bench-meta-line" id="bm-sm-stale">Stale fact rate: 0% · Utility: 100</div>
+          <div class="bench-meta-line" id="bm-sm-tok">Avg tokens: 2378.4 · Max latency: 31.85 ms</div>
+        </article>
+
+        <article class="card bench-card">
+          <div class="bench-card-title">Baseline 1: Full History (Raw Chronological)</div>
+          <div class="bench-score-row">
+            <span class="bench-score" id="bm-fh-acc">13.9%</span>
+            <span class="bench-frac" id="bm-fh-frac">(5/36)</span>
+          </div>
+          <div class="bench-meta-line" id="bm-fh-stale">Stale fact rate: 77.8% · Utility: 0</div>
+          <div class="bench-meta-line" id="bm-fh-tok">Avg tokens: 4419.3 · Max latency: 5.66 ms</div>
+        </article>
+
+        <article class="card bench-card">
+          <div class="bench-card-title">Baseline 2: Sliding Window (Last 24 Events)</div>
+          <div class="bench-score-row">
+            <span class="bench-score" id="bm-sw-acc">13.9%</span>
+            <span class="bench-frac" id="bm-sw-frac">(5/36)</span>
+          </div>
+          <div class="bench-meta-line" id="bm-sw-stale">Stale fact rate: 33.3% · Utility: 0.6</div>
+          <div class="bench-meta-line" id="bm-sw-tok">Avg tokens: 1522 · Max latency: 2.3 ms</div>
+        </article>
+      </div>
+
+      <div class="bench-charts-2">
+        <article class="card">
+          <div class="card-head-flex">
+            <span class="card-section-title">Accuracy across shift stages (%)</span>
+            <div class="stage-legend">
+              <span><i class="dot dot-sm"></i> ShiftMate</span>
+              <span><i class="dot dot-fh"></i> Full History</span>
+              <span><i class="dot dot-sw"></i> Sliding Window</span>
+            </div>
+          </div>
+          <div id="bench-stage-chart" class="bench-stage-chart"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head-flex">
+            <span class="card-section-title">Superseded fact rate &amp; token budget</span>
+            <span class="muted-tag">Lower stale rate is better</span>
+          </div>
+          <div id="bench-bars-chart" class="bench-bars-chart"></div>
+        </article>
+      </div>
+
+      <article class="card scorecard-card">
+        <div class="card-head-flex">
+          <span class="card-section-title">Operating constraints scorecard</span>
+          <span class="pass-pill-all" id="scorecard-overall">ALL 6 PASSED</span>
+        </div>
+        <div class="scorecard-grid" id="scorecard-grid"></div>
+      </article>
+    </main>
+
+    <!-- ================= VIEW 6: SETTINGS ================= -->
+    <main class="view-section" id="view-settings">
+      <div class="settings-grid">
+        <article class="card">
+          <div class="card-section-title">ShiftMate Memory &amp; Causal Gate</div>
+          <div class="card-subtitle">Configure context constraints, sliding window baseline, and replay playback</div>
+          <div class="settings-list">
+            <label class="setting-row">
+              <div>
+                <div class="setting-name">Working Context Token Cap</div>
+                <div class="setting-desc">Maximum tokens allowed per ShiftMate query context</div>
+              </div>
+              <input type="number" id="set-token-cap" class="field-control field-num" value="6000" min="2000" max="12000" step="500" />
+            </label>
+            <label class="setting-row">
+              <div>
+                <div class="setting-name">Recall Token Budget</div>
+                <div class="setting-desc">Max tokens returned by Historical Recall Search</div>
+              </div>
+              <input type="number" id="set-recall-cap" class="field-control field-num" value="1500" min="500" max="4000" step="100" />
+            </label>
+            <label class="setting-row">
+              <div>
+                <div class="setting-name">Sliding Window Baseline Size</div>
+                <div class="setting-desc">Trailing raw events kept by Baseline 2</div>
+              </div>
+              <input type="number" id="set-window-size" class="field-control field-num" value="24" min="8" max="60" step="4" />
+            </label>
+            <label class="setting-row">
+              <div>
+                <div class="setting-name">Replay Step Interval (ms)</div>
+                <div class="setting-desc">Playback speed when Replay is active</div>
+              </div>
+              <select id="set-replay-speed" class="field-control field-num">
+                <option value="450">Fast (450 ms)</option>
+                <option value="250" selected>Balanced (250 ms)</option>
+                <option value="120">Turbo (120 ms)</option>
+              </select>
+            </label>
+            <label class="setting-row">
+              <div>
+                <div class="setting-name">Strict Causal Isolation</div>
+                <div class="setting-desc">Block any event with seq &gt; causal gate from retrieval or baselines</div>
+              </div>
+              <input type="checkbox" id="set-causal-strict" checked />
+            </label>
+          </div>
+          <div class="settings-actions">
+            <button class="btn-dark-pill" id="set-save-btn">Save configuration</button>
+            <button class="btn-outline-pill" id="set-reset-btn">Reset injected events</button>
+          </div>
+        </article>
+
+        <article class="card">
+          <div class="card-section-title">Warehouse Hub Topology</div>
+          <div class="card-subtitle">Active night-shift hubs · 22:00 to 08:00 IST</div>
+          <div class="hub-topology-list" id="hub-topology-list"></div>
+        </article>
+      </div>
+    </main>
+  </div>
+
+  <!-- Slide-over Version Timeline Sheet -->
+  <div class="drawer-backdrop" id="drawer-backdrop" hidden></div>
+  <aside class="version-drawer" id="version-drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <div>
+        <div class="drawer-title" id="drawer-entity-title">ORD-4012</div>
+        <div class="drawer-sub" id="drawer-entity-sub">WH-HYD · Version timeline &amp; supersession diff</div>
+      </div>
+      <button class="drawer-close" id="drawer-close-btn" aria-label="Close drawer">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Notifications Popover -->
+  <div class="popover-panel" id="alerts-popover" hidden>
+    <div class="popover-head">
+      <span>Escalations &amp; Conflicts</span>
+      <button class="popover-link" data-nav="dispatch" data-disp-status="Escalations">View in Dispatch</button>
+    </div>
+    <div class="popover-list" id="alerts-popover-list"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="engine.js"></script>
+  <script src="charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
